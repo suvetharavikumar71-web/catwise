@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CATWISE | Marks Verification</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #F5F0EB;
+    color: #594A36;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.header {
+    background: #684C60;
+    color: white;
+    padding: 28px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+}
+
+.header h1 {
+    margin: 0 0 8px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 18px #594A3610;
+}
+
+h2 {
+    color: #684C60;
+    margin-top: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #D8C9CE;
+    border-radius: 8px;
+    font-size: 16px;
+    color: #594A36;
+    outline: none;
+}
+
+input:focus {
+    border-color: #684C60;
+}
+
+.register {
+    max-width: 400px;
+}
+
+.question-card {
+    background: #FBF8F5;
+    padding: 14px;
+    border-radius: 10px;
+}
+
+.notice {
+    background: #F5F0EB;
+    padding: 14px;
+    border-radius: 9px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.total-box {
+    background: #F5EFF3;
+    padding: 18px;
+    border-radius: 10px;
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+.total-value {
+    color: #684C60;
+    font-size: 22px;
+}
+
+button, .back {
+    display: inline-block;
+    border: none;
+    padding: 14px 25px;
+    background: #684C60;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 15px;
+    margin-top: 12px;
+}
+
+button:hover, .back:hover {
+    background: #80647A;
+}
+
+.secondary {
+    background: #E9DDC9;
+    color: #594A36;
+}
+
+.ocr-status {
+    color: #684C60;
+    background: #F5EFF3;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.sheet-preview {
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #E9DDC9;
+    display: block;
+    margin-top: 12px;
+}
+
+@media(max-width:600px) {
+    .container { padding: 12px; }
+    .card { padding: 17px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>CATWISE</h1>
+        <p>Smart Assessment System | Marks Verification</p>
+    </div>
+
+    {% if filename %}
+    <div class="card">
+        <h2>Uploaded Sheet – {{ filename }}</h2>
+        <img
+            src="{{ url_for('uploaded_file', filename=filename) }}"
+            alt="Uploaded answer sheet"
+            class="sheet-preview"
+            onerror="this.style.display='none';"
+        >
+    </div>
+    {% endif %}
+
+    <form action="{{ url_for('save') }}" method="POST">
+
+        <!-- STUDENT DETAILS -->
+
+        <div class="card">
+            <h2>Student Details</h2>
+
+            <div class="register">
+                <label>Register Number</label>
+                <input
+                    type="text"
+                    name="register_number"
+                    value="{{ register_number }}"
+                    placeholder="Register Number"
+                    required
+                >
+            </div>
+        </div>
+
+        <!-- PART A -->
+
+        <div class="card">
+            <h2>Part A – Questions 1 to 5</h2>
+
+            <div class="grid">
+                {% for q in ["Q1","Q2","Q3","Q4","Q5"] %}
+                <div class="question-card">
+                    <label>{{ q }}</label>
+                    <input
+                        type="number"
+                        name="{{ q }}"
+                        class="mark-input"
+                        value="{{ marks.get(q, '') }}"
+                        min="0"
+                        step="0.5"
+                        placeholder="Mark"
+                    >
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="total-box">
+                Part A Total:
+                <span class="total-value" id="partATotal">0</span>
+            </div>
+        </div>
+
+        <!-- QUESTION 6 -->
+
+        <div class="card">
+            <h2>Part B & C – Question 6</h2>
+
+            <div class="grid">
+                {% for q, label in [
+                    ("Q6","6 (a) - (i)"),
+                    ("Q7","6 (a) - (ii)"),
+                    ("Q8","6 (b) - (i)"),
+                    ("Q9","6 (b) - (ii)")
+                ] %}
+                <div class="question-card">
+                    <label>{{ label }}</label>
+                    <input
+                        type="number"
+                        name="{{ q }}"
+                        class="mark-input"
+                        value="{{ marks.get(q, '') }}"
+                        min="0"
+                        step="0.5"
+                        placeholder="Mark"
+                    >
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- QUESTION 7 -->
+
+        <div class="card">
+            <h2>Part B & C – Question 7</h2>
+
+            <div class="grid">
+                {% for q, label in [
+                    ("Q10","7 (a) - (i)"),
+                    ("Q11","7 (a) - (ii)"),
+                    ("Q12","7 (b) - (i)"),
+                    ("Q13","7 (b) - (ii)")
+                ] %}
+                <div class="question-card">
+                    <label>{{ label }}</label>
+                    <input
+                        type="number"
+                        name="{{ q }}"
+                        class="mark-input"
+                        value="{{ marks.get(q, '') }}"
+                        min="0"
+                        step="0.5"
+                        placeholder="Mark"
+                    >
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- QUESTION 8 -->
+
+        <div class="card">
+            <h2>Part B & C – Question 8</h2>
+
+            <div class="grid">
+                {% for q, label in [
+                    ("Q14","8 (a) - (i)"),
+                    ("Q15","8 (a) - (ii)"),
+                    ("Q16","8 (b) - (i)"),
+                    ("Q17","8 (b) - (ii)")
+                ] %}
+                <div class="question-card">
+                    <label>{{ label }}</label>
+                    <input
+                        type="number"
+                        name="{{ q }}"
+                        class="mark-input"
+                        value="{{ marks.get(q, '') }}"
+                        min="0"
+                        step="0.5"
+                        placeholder="Mark"
+                    >
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="total-box">
+                Overall Marks Total:
+                <span class="total-value" id="grandTotal">0</span>
+            </div>
+        </div>
+
+        <!-- FINAL VERIFICATION -->
+
+        <div class="card">
+            <h2>Final Verification</h2>
+
+            <div class="ocr-status">
+                {{ ocr_text or "OCR processing completed. Please compare all detected marks with the original CAT answer sheet." }}
+            </div>
+
+            <div class="notice">
+                You can correct any incorrect marks before saving.
+                Fields that OCR could not identify will remain blank.
+            </div>
+
+            <button type="submit">
+                Verify & Save Marks
+            </button>
+
+            <a href="/" class="back secondary">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </form>
+</div>
+
+<script>
+function calculateTotals() {
+
+    function getValue(name) {
+        const input = document.querySelector(
+            'input[name="' + name + '"]'
+        );
+
+        return input && input.value !== ""
+            ? Number(input.value)
+            : 0;
+    }
+
+    let partA = 0;
+    let grandTotal = 0;
+
+    for (let i = 1; i <= 17; i++) {
+        let value = getValue("Q" + i);
+
+        grandTotal += value;
+
+        if (i <= 5) {
+            partA += value;
+        }
+    }
+
+    document.getElementById("partATotal").textContent =
+        partA.toFixed(2).replace(/\.00$/, "");
+
+    document.getElementById("grandTotal").textContent =
+        grandTotal.toFixed(2).replace(/\.00$/, "");
+}
+
+document.querySelectorAll(".mark-input").forEach(input => {
+    input.addEventListener("input", calculateTotals);
+});
+
+calculateTotals();
+</script>
+
+</body>
+</html>

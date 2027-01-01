@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Processing | CATWISE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #F5F0EB;
+            color: #594A36;
+        }
+
+        .sidebar {
+            width: 240px;
+            height: 100vh;
+            position: fixed;
+            background: #684C60;
+            color: white;
+            padding: 35px 22px;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: bold;
+        }
+
+        .tagline {
+            font-size: 11px;
+            color: #E9DDC9;
+            margin-top: 8px;
+            margin-bottom: 55px;
+        }
+
+        .nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 9px;
+        }
+
+        .nav a:hover {
+            background: #80647A;
+        }
+
+        .main {
+            margin-left: 240px;
+            padding: 50px;
+        }
+
+        .top-label {
+            color: #947B8D;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            color: #684C60;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            line-height: 1.7;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            max-width: 850px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(70,50,60,0.06);
+        }
+
+        .filename {
+            color: #80647A;
+            margin-top: 12px;
+        }
+
+        .result {
+            background: #F5F0EB;
+            padding: 16px;
+            border-radius: 10px;
+            margin-top: 12px;
+        }
+
+        .confidence {
+            color: #80647A;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .notice {
+            background: #F3EBDD;
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 9px;
+            background: #684C60;
+            color: white;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        @media(max-width:700px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">CATWISE</div>
+        <div class="tagline">SMART ASSESSMENT SYSTEM</div>
+
+        <nav class="nav">
+            <a href="/">Dashboard</a>
+            <a href="/upload-page">Upload Answer Sheet</a>
+            <a href="/ocr-page">OCR Processing</a>
+            <a href="/verify-page">Marks Verification</a>
+            <a href="/reports-page">Excel Reports</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+
+        <div class="top-label">CATWISE / PROCESSING</div>
+
+        <h1>OCR Processing</h1>
+
+        <p class="subtitle">
+            Optical Character Recognition scans the uploaded
+            answer sheet and detects visible text.
+        </p>
+
+        <section class="card">
+            <h2>Uploaded Answer Sheet</h2>
+
+            <p class="filename">{{ filename }}</p>
+
+            <div class="notice">
+                OCR output is an initial extraction.
+                Please verify all register numbers and marks manually
+                before using them in the Excel report.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Detected Text Results</h2>
+
+            {% if error %}
+                <p class="result">
+                    OCR Error: {{ error }}
+                </p>
+
+            {% elif results %}
+
+                {% for item in results %}
+                    <div class="result">
+                        <strong>{{ item.text }}</strong>
+                        <p class="confidence">
+                            Confidence: {{ item.confidence }}%
+                        </p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+                <p class="result">
+                    No readable text detected.
+                    Please check the uploaded image.
+                </p>
+            {% endif %}
+
+            <a href="/verify-page" class="btn">
+                Continue to Verification
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

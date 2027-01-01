@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Reports | CATWISE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #F5F0EB;
+            color: #594A36;
+            padding: 30px;
+            margin: 0;
+        }
+
+        .card {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            line-height: 1.8;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: #684C60;
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+        }
+
+        th {
+            background: #684C60;
+            color: white;
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        td {
+            padding: 11px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #F8F4F0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #684C60;
+            color: white;
+            padding: 13px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        .back {
+            background: #E9DDC9;
+            color: #594A36;
+            margin-left: 10px;
+        }
+
+        .empty {
+            padding: 20px;
+            background: #F8F4F0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h1>CATWISE Excel Reports</h1>
+
+    {% if tables %}
+
+        <p>Verified student marks have been saved successfully.</p>
+
+        <div class="table-container">
+            {% for table in tables %}
+                {{ table | safe }}
+            {% endfor %}
+        </div>
+
+        <a class="btn" href="{{ url_for('download') }}">
+            Download Excel Report
+        </a>
+
+    {% else %}
+
+        <div class="empty">
+            No updated report available yet.
+            Please verify and save student marks first.
+        </div>
+
+    {% endif %}
+
+    <a class="btn back" href="{{ url_for('home') }}">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

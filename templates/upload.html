@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATWISE | Upload Mark Sheet</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #F5F0EB;
+            color: #443746;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            height: 75px;
+            background: #684C60;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: white;
+            box-shadow: 0 3px 12px rgba(50,30,45,.12);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .logo span {
+            color: #E9DDC9;
+        }
+
+        .nav-right {
+            font-size: 13px;
+            color: #F5F0EB;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 55px auto;
+            padding: 0 22px;
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .tag {
+            color: #806579;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #684C60;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #827783;
+            font-size: 15px;
+        }
+
+        .upload-card {
+            background: #FFFFFF;
+            border: 1px solid #E9DDC9;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 28px rgba(104,76,96,.07);
+        }
+
+        .section-title {
+            color: #684C60;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            color: #938794;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .flash-message {
+            background: #FCEDEF;
+            color: #A13D52;
+            border: 1px solid #E8C4CC;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .upload-area {
+            min-height: 260px;
+            border: 2px dashed #CDBBC8;
+            background: #FAF7F4;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 25px;
+            transition: .3s;
+        }
+
+        .upload-area:hover,
+        .upload-area.dragover {
+            border-color: #806579;
+            background: #F5EFF3;
+        }
+
+        .upload-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 18px;
+            background: #E9DDC9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 18px;
+        }
+
+        .upload-area h3 {
+            color: #684C60;
+            font-size: 18px;
+            margin-bottom: 9px;
+        }
+
+        .upload-area p {
+            color: #978A96;
+            font-size: 13px;
+        }
+
+        .browse-btn {
+            display: inline-block;
+            margin-top: 18px;
+            background: #684C60;
+            color: white;
+            padding: 11px 24px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        #answer_sheet {
+            display: none;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 22px;
+            background: #F8F4F1;
+            border: 1px solid #E9DDC9;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .file-symbol {
+            background: #E9DDC9;
+            padding: 13px;
+            border-radius: 9px;
+            font-size: 22px;
+        }
+
+        .file-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-text h4 {
+            color: #684C60;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .file-text p {
+            color: #968A94;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .remove-btn {
+            border: none;
+            background: #F0E5E9;
+            color: #684C60;
+            padding: 8px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        #imagePreview {
+            display: none;
+            max-width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            margin: 20px auto 0;
+            border-radius: 8px;
+        }
+
+        .upload-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            background: #684C60;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .upload-btn:hover {
+            background: #806579;
+        }
+
+        .upload-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .bottom-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #998D98;
+        }
+
+        .error-message {
+            color: #A13D52;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            .navbar {
+                padding: 0 20px;
+            }
+
+            .nav-right {
+                font-size: 10px;
+            }
+
+            .container {
+                margin-top: 35px;
+            }
+
+            .upload-card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">CAT<span>WISE</span></div>
+    <div class="nav-right">AI MARK SHEET PROCESSING</div>
+</nav>
+
+<main class="container">
+
+    <div class="page-heading">
+        <div class="tag">DOCUMENT MANAGEMENT</div>
+        <h1>Upload Mark Sheet</h1>
+        <p>Upload your examination mark sheet to begin automatic data extraction.</p>
+    </div>
+
+    <div class="upload-card">
+
+        <h2 class="section-title">Select Your Mark Sheet</h2>
+
+        <p class="section-description">
+            Choose a clear image of your examination mark sheet.
+        </p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('upload') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              id="uploadForm">
+
+            <label for="answer_sheet"
+                   class="upload-area"
+                   id="dropArea">
+
+                <div class="upload-icon">📄</div>
+
+                <h3>Drag & Drop Your File Here</h3>
+
+                <p>or browse your computer to select a file</p>
+
+                <span class="browse-btn">Browse Files</span>
+
+                <p style="margin-top:18px;">
+                    Supported formats: JPG, JPEG, PNG, BMP
+                </p>
+
+            </label>
+
+            <input type="file"
+                   id="answer_sheet"
+                   name="answer_sheet"
+                   accept=".jpg,.jpeg,.png,.bmp"
+                   required>
+
+            <div class="file-preview" id="filePreview">
+
+                <div class="file-details">
+
+                    <div class="file-symbol">📑</div>
+
+                    <div class="file-text">
+                        <h4 id="fileName"></h4>
+                        <p id="fileSize"></p>
+                    </div>
+
+                    <button type="button"
+                            class="remove-btn"
+                            id="removeFile">
+                        Remove
+                    </button>
+
+                </div>
+
+                <img id="imagePreview" alt="Selected mark sheet">
+
+            </div>
+
+            <p class="error-message" id="errorMessage"></p>
+
+            <button type="submit"
+                    class="upload-btn"
+                    id="uploadButton"
+                    disabled>
+                Upload & Continue →
+            </button>
+
+        </form>
+
+        <p class="bottom-note">
+            Ensure that the mark sheet image is clear and readable.
+        </p>
+
+    </div>
+
+</main>
+
+<script>
+
+const input = document.getElementById("answer_sheet");
+const dropArea = document.getElementById("dropArea");
+const filePreview = document.getElementById("filePreview");
+const fileName = document.getElementById("fileName");
+const fileSize = document.getElementById("fileSize");
+const imagePreview = document.getElementById("imagePreview");
+const uploadButton = document.getElementById("uploadButton");
+const errorMessage = document.getElementById("errorMessage");
+const removeFile = document.getElementById("removeFile");
+const uploadForm = document.getElementById("uploadForm");
+
+const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/bmp"
+];
+
+function displayFile(file) {
+
+    errorMessage.style.display = "none";
+
+    if (!file) return;
+
+    if (!allowedTypes.includes(file.type)) {
+
+        errorMessage.textContent =
+            "Please select a JPG, JPEG, PNG or BMP image.";
+
+        errorMessage.style.display = "block";
+
+        input.value = "";
+        filePreview.style.display = "none";
+        uploadButton.disabled = true;
+
+        return;
+    }
+
+    if (file.size > 15 * 1024 * 1024) {
+
+        errorMessage.textContent =
+            "File size must be below 15 MB.";
+
+        errorMessage.style.display = "block";
+
+        input.value = "";
+        filePreview.style.display = "none";
+        uploadButton.disabled = true;
+
+        return;
+    }
+
+    fileName.textContent = file.name;
+
+    fileSize.textContent =
+        (file.size / 1024).toFixed(1) + " KB";
+
+    const reader = new FileReader();
+
+    reader.onload = function(event) {
+        imagePreview.src = event.target.result;
+        imagePreview.style.display = "block";
+    };
+
+    reader.readAsDataURL(file);
+
+    filePreview.style.display = "block";
+    uploadButton.disabled = false;
+}
+
+input.addEventListener("change", function() {
+    displayFile(this.files[0]);
+});
+
+dropArea.addEventListener("dragover", function(event) {
+    event.preventDefault();
+    dropArea.classList.add("dragover");
+});
+
+dropArea.addEventListener("dragleave", function() {
+    dropArea.classList.remove("dragover");
+});
+
+dropArea.addEventListener("drop", function(event) {
+
+    event.preventDefault();
+
+    dropArea.classList.remove("dragover");
+
+    const file = event.dataTransfer.files[0];
+
+    if (file) {
+
+        const transfer = new DataTransfer();
+
+        transfer.items.add(file);
+
+        input.files = transfer.files;
+
+        displayFile(file);
+    }
+});
+
+removeFile.addEventListener("click", function() {
+
+    input.value = "";
+
+    imagePreview.src = "";
+    imagePreview.style.display = "none";
+
+    filePreview.style.display = "none";
+
+    uploadButton.disabled = true;
+
+    errorMessage.style.display = "none";
+});
+
+uploadForm.addEventListener("submit", function(event) {
+
+    if (!input.files.length) {
+
+        event.preventDefault();
+
+        errorMessage.textContent =
+            "Please select a mark sheet first.";
+
+        errorMessage.style.display = "block";
+
+        return;
+    }
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Scanning Mark Sheet...";
+
+});
+
+</script>
+
+</body>
+</html>
