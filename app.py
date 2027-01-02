@@ -17,7 +17,6 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 from openpyxl import Workbook, load_workbook
-from openpyxl.utils import get_column_letter
 
 
 # ---------------- APP CONFIGURATION ----------------
@@ -61,13 +60,7 @@ def get_easyocr_reader():
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "bmp"}
 QUESTIONS = [f"Q{i}" for i in range(1, 18)]
 
-COLUMNS = [
-    "College Code",
-    "Batch",
-    "Department Code",
-    "Number",
-    "Register Number"
-] + QUESTIONS + ["Total"]
+COLUMNS = ["Register Number"] + QUESTIONS + ["Total"]
 
 REG_BOX = (0.19, 0.195, 0.82, 0.250)
 
@@ -78,18 +71,18 @@ MARK_BOXES = {
     "Q4":  (0.195, 0.572, 0.295, 0.612),
     "Q5":  (0.195, 0.608, 0.295, 0.650),
 
-    "Q6":  (0.455, 0.468, 0.555, 0.508),
-    "Q7":  (0.585, 0.468, 0.675, 0.508),
-    "Q8":  (0.455, 0.508, 0.555, 0.545),
-    "Q9":  (0.585, 0.508, 0.675, 0.545),
-    "Q10": (0.455, 0.545, 0.555, 0.588),
-    "Q11": (0.585, 0.545, 0.675, 0.588),
-    "Q12": (0.455, 0.588, 0.555, 0.628),
-    "Q13": (0.585, 0.588, 0.675, 0.628),
-    "Q14": (0.455, 0.628, 0.555, 0.668),
-    "Q15": (0.585, 0.628, 0.675, 0.668),
-    "Q16": (0.455, 0.668, 0.555, 0.708),
-    "Q17": (0.585, 0.668, 0.675, 0.708),
+    "Q6":  (0.455, 0.469, 0.555, 0.501),
+    "Q7":  (0.585, 0.469, 0.675, 0.501),
+    "Q8":  (0.455, 0.501, 0.555, 0.534),
+    "Q9":  (0.585, 0.501, 0.675, 0.534),
+    "Q10": (0.455, 0.534, 0.555, 0.567),
+    "Q11": (0.585, 0.534, 0.675, 0.567),
+    "Q12": (0.455, 0.567, 0.555, 0.600),
+    "Q13": (0.585, 0.567, 0.675, 0.600),
+    "Q14": (0.455, 0.603, 0.555, 0.635),
+    "Q15": (0.585, 0.603, 0.675, 0.635),
+    "Q16": (0.455, 0.635, 0.555, 0.667),
+    "Q17": (0.585, 0.635, 0.675, 0.667),
 }
 
 
@@ -123,15 +116,17 @@ def extract_sheet_with_gemini(filepath):
         "Read this CATWISE college answer sheet. Return ONLY valid JSON with keys: "
         '"register_number" (string of digits or "") and "marks" (object with keys '
         'Q1..Q17, each a string mark like "2", "13", "4.5", or "" if blank). '
-        "Ignore printed question numbers and headers; read handwritten marks (including pink/red ink)."
+        "Ignore printed question numbers and headers; read handwritten marks (including pink/red ink). "
+        "Q1..Q5 are Part A rows 1..5. Part B: Q6=6a(i), Q7=6a(ii), Q8=6b(i), Q9=6b(ii), "
+        "Q10=7a(i), Q11=7a(ii), Q12=7b(i), Q13=7b(ii), Q14=8a(i), Q15=8a(ii), "
+        "Q16=8b(i), Q17=8b(ii). Do not read the total columns."
     )
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.8-flash",
         contents=[rgb_img, prompt],
         config=types.GenerateContentConfig(
             response_mime_type="application/json",
-            temperature=0,
         ),
     )
 
@@ -481,7 +476,7 @@ def save_to_excel(record):
     existing_row = None
 
     for row in range(2, sheet.max_row + 1):
-        value = sheet.cell(row=row, column=5).value
+        value = sheet.cell(row=row, column=1).value
         if str(value) == register_number:
             existing_row = row
             break
@@ -494,20 +489,11 @@ def save_to_excel(record):
             continue
         sheet.cell(row=existing_row, column=column).value = record.get(heading, "")
 
-    first_mark_col = COLUMNS.index("Q1") + 1
-    last_mark_col = COLUMNS.index("Q17") + 1
     total_col = COLUMNS.index("Total") + 1
-
-    first_letter = get_column_letter(first_mark_col)
-    last_letter = get_column_letter(last_mark_col)
-
-    sheet.cell(row=existing_row, column=total_col).value = (
-        f"=SUM({first_letter}{existing_row}:{last_letter}{existing_row})"
+    sheet.cell(row=existing_row, column=total_col).value = sum(
+        record[q] for q in QUESTIONS
     )
-
     workbook.save(EXCEL_FILE)
-
-
 @app.route("/save", methods=["POST"])
 @app.route("/save-marks", methods=["POST"])
 def save():
@@ -580,4 +566,5 @@ def download():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)
+    app.run(host="127.0.0.1", port=5000, debug=True, use_reloader=False) 
+    
